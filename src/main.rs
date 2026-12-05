@@ -7,5 +7,5 @@ fn main() {
 }
 
 fn get_input(day:i32) -> String {
-  fs::read_to_string(format!("input/day{:02}.txt", day)).unwrap().lines().filter(|l| !l.is_empty()).map(|l| format!("{}\n", l)).collect()
+  fs::read_to_string(format!("input/day{:02}.txt", day)).unwrap().trim().to_string()
 }
