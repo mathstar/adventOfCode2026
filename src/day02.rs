@@ -10,29 +10,30 @@ pub fn run(input:&str) -> String {
       _ => panic!("invalid instruction")
     }
   }
+
   fn optimize_order(instruction:char) -> i32 {
     if ordinal(instruction) > 0 { 6 - ordinal(instruction) } else { 0 }
+  }
+
+  fn step(pos:i32, c:char) -> i32 {
+    let mut inc = ordinal(c) - pos % 6;
+    if inc < 1 {
+      inc += 6;
+    }
+    inc
   }
 
   let program = input.lines().next().unwrap();
   let mut pos = 0;
   for c in program.chars() {
-    let mut inc = ordinal(c) - pos % 6;
-    if inc < 1 {
-      inc += 6;
-    }
-    pos += inc;
+    pos += step(pos, c);
   }
 
   let mut opt_pos = 0;
   let mut optimized:Vec<char> = program.chars().collect();
   optimized.sort_by(|a, b| optimize_order(*a).cmp(&optimize_order(*b)));
   for c in optimized {
-   let mut inc = ordinal(c) - opt_pos % 6;
-    if inc < 1 {
-      inc += 6;
-    }
-    opt_pos += inc;
+    opt_pos += step(opt_pos, c);
   }
 
   format!("{}\n{}", pos, opt_pos)
