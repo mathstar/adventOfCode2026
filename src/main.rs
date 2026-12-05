@@ -2,12 +2,13 @@ use std::fs;
 mod day01;
 mod day02;
 mod day03;
+mod day04;
 
 fn main() {
-    println!("Hello, world!");
-    println!("{}", day01::run(&get_input(1)));
-    println!("{}", day02::run(&get_input(2)));
-    println!("{}", day03::run(&get_input(3)));
+  println!("{}", day01::run(&get_input(1)));
+  println!("{}", day02::run(&get_input(2)));
+  println!("{}", day03::run(&get_input(3)));
+  println!("{}", day04::run(&get_input(4)));
 }
 
 fn get_input(day:i32) -> String {
