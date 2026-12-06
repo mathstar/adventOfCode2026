@@ -1,5 +1,4 @@
 use std::collections::HashMap;
-use std::collections::HashSet;
 use std::collections::VecDeque;
 
 #[derive(Debug)]
@@ -60,8 +59,6 @@ pub fn run(input:&str) -> String {
 
   let mut visited = HashMap::new();
   visited.insert(0,0);
-  let mut short_visited = HashSet::new();
-  short_visited.insert(0);
   let mut queue = VecDeque::new();
   queue.push_back((0,0));
 
@@ -73,15 +70,12 @@ pub fn run(input:&str) -> String {
       if let Some(a) = v && *a < next_count {
         continue;
       }
-      if next_count <= 3 {
-        short_visited.insert(n);
-      }
       visited.insert(n, next_count);
       queue.push_back((n, next_count));
     }
   }
 
-  format!("{}\n{}", short_visited.into_iter().sum::<u32>(), visited.keys().sum::<u32>())
+  format!("{}\n{}", visited.iter().filter(|(_,c)| **c <= 3).map(|(k,_)| k).sum::<u32>(), visited.keys().sum::<u32>())
 }
 
 #[cfg(test)]
