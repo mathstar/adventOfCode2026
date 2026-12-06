@@ -137,17 +137,10 @@ fn build_grid(pivot:u32, dimension:u32, adjacencies:&HashMap<u32,HashSet<u32>>) 
 pub fn run(input:&str) -> String {
   let adjacencies = build_adjacencies(input);
   let corners = find_corners(&adjacencies);
-  let depth_maps:Vec<_> = corners.iter().map(|c| build_depth_map(*c, &adjacencies)).collect();
 
-  let mut center:Option<u32> = None;
-  for node in adjacencies.keys() {
-    let depth = depth_maps[0].get(node);
-    if depth_maps.iter().all(|dm| dm.get(node) == depth) {
-      center = Some(*node);
-    }
-  }
-
-  let grid = build_grid(*corners.iter().next().unwrap(), adjacencies.keys().count().isqrt() as u32, &adjacencies);
+  let dimension = adjacencies.keys().count().isqrt() as u32;
+  let grid = build_grid(*corners.iter().next().unwrap(), dimension, &adjacencies);
+  let center = grid.get_by_coord(&(dimension/2, dimension/2));
 
   format!("{:?}", center.expect("failed to find center"))
 }
