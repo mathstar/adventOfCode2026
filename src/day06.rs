@@ -83,6 +83,20 @@ impl Grid {
     }
     grid
   }
+
+  fn flip(&self) -> Grid {
+    let max_x = *self.coord_to_node.keys().map(|(x,_)| x).max().unwrap();
+    let max_y = *self.coord_to_node.keys().map(|(_,y)| y).max().unwrap();
+
+    let mut grid = Grid::new();
+    for x in 0..max_x+1 {
+      for y in 0..max_y+1 {
+        let source_x = max_x - x;
+        grid.insert(x, y, *self.coord_to_node.get(&(source_x, y)).unwrap());
+      }
+    }
+    grid
+  }
 }
 impl fmt::Debug for Grid {
   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -146,7 +160,7 @@ pub fn run(input:&str) -> String {
   let center = *grid.get_by_coord(&(dimension/2, dimension/2)).expect("failed to find center");
 
   let mut target_coord:Option<(u32,u32)> = None;
-  for _ in 0..4 {
+  for iter in 0..8 {
     let (p1_x,p1_y) = *grid.get_by_node(&1).unwrap();
     let x_translate = 47 - (p1_x as i32);
     let y_translate = 30 - (p1_y as i32);
@@ -160,10 +174,11 @@ pub fn run(input:&str) -> String {
       break;
     }
     grid = grid.rotate();
+    if iter == 3 {
+      grid = grid.flip();
+    }
   }
 
-  // part 2 is non-deterministic - sometimes it finds the result, sometimes it fails, haven't worked out what is going on when it fails
-  // guessing it has to do with the starting orientation (driven by hashset ordering) but unsure why
   let (tx, ty) = target_coord.unwrap_or((0, 0));
   format!("{}\n{},{}", center, tx, ty)
 }
