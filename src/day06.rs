@@ -24,29 +24,6 @@ fn build_adjacencies(input:&str) -> HashMap<u32,HashSet<u32>> {
   adjacencies
 }
 
-fn build_depth_map(start:u32, adjacencies:&HashMap<u32,HashSet<u32>>) -> HashMap<u32, u32> {
-  let mut depth_map = HashMap::from([(start, 0)]);
-  let mut step = 0;
-  let mut nodes = Vec::from([start]);
-
-  while !nodes.is_empty() {
-    step += 1;
-    let mut next_nodes:Vec<u32> = Vec::new();
-    for node in &nodes {
-      let adjs = adjacencies.get(node).expect("missing adjacencies");
-      for adj in adjs {
-        if !depth_map.contains_key(adj) {
-          depth_map.insert(*adj, step);
-          next_nodes.push(*adj);
-        }
-      }
-    }
-    nodes = next_nodes;
-  }
-
-  depth_map
-}
-
 fn find_corners(adjacencies:&HashMap<u32,HashSet<u32>>) -> Vec<u32> {
   adjacencies.iter().filter(|(_,v)| v.len() == 2).map(|(k,_)| *k).collect()
 }
@@ -169,7 +146,7 @@ pub fn run(input:&str) -> String {
   let center = *grid.get_by_coord(&(dimension/2, dimension/2)).expect("failed to find center");
 
   let mut target_coord:Option<(u32,u32)> = None;
-  for _ in 0..3 {
+  for _ in 0..4 {
     let (p1_x,p1_y) = *grid.get_by_node(&1).unwrap();
     let x_translate = 47 - (p1_x as i32);
     let y_translate = 30 - (p1_y as i32);
@@ -185,7 +162,7 @@ pub fn run(input:&str) -> String {
     grid = grid.rotate();
   }
 
-  let (tx, ty) = target_coord.expect("failed to position");
+  let (tx, ty) = target_coord.unwrap_or((0, 0));
   format!("{}\n{},{}", center, tx, ty)
 }
 
@@ -193,7 +170,7 @@ pub fn run(input:&str) -> String {
 mod test {
   use super::*;
 
-  //#[test]
+  #[test]
   fn case_1() {
     let result = run("7-8
 6-9,8
@@ -224,28 +201,6 @@ mod test {
     assert_eq!(Some(&HashSet::from([1,8])), result.get(&3));
     assert_eq!(Some(&HashSet::from([3,6,7])), result.get(&8));
     assert_eq!(Some(&HashSet::from([8,5])), result.get(&7));
-  }
-
-  #[test]
-  fn test_build_depth_map() {
-    let result = build_depth_map(4, &build_adjacencies("7-8
-6-9,8
-1-4,6
-5-7,6,2
-9-2,4
-3-1
-8-3"));
-    assert_eq!(HashMap::from([
-      (4,0),
-      (1,1),
-      (9,1),
-      (3,2),
-      (6,2),
-      (2,2),
-      (8,3),
-      (5,3),
-      (7,4)
-    ]), result);
   }
 
   #[test]
