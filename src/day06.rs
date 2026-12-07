@@ -162,6 +162,8 @@ pub fn run(input:&str) -> String {
     grid = grid.rotate();
   }
 
+  // part 2 is non-deterministic - sometimes it finds the result, sometimes it fails, haven't worked out what is going on when it fails
+  // guessing it has to do with the starting orientation (driven by hashset ordering) but unsure why
   let (tx, ty) = target_coord.unwrap_or((0, 0));
   format!("{}\n{},{}", center, tx, ty)
 }
